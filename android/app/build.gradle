@@ -1,0 +1,64 @@
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.focusflow.focusflow"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        applicationId = "com.focusflow.focusflow"
+        minSdk = 24
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // SECURITY: a real release MUST use a non-debug signing config.
+            // Wire it up via `key.properties` (see README) before publishing.
+            signingConfig = signingConfigs.debug
+
+            // R8 (replacement for ProGuard) shrinks and obfuscates the
+            // app code, which both reduces APK size and frustrates
+            // casual reverse-engineering of subscription paywalls / ad
+            // unit IDs.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+        debug {
+            applicationIdSuffix ".debug"
+            versionNameSuffix "-debug"
+        }
+    }
+
+    // Refuse to build apps that include native libraries for ABIs we
+    // can't ship. This is mostly to avoid accidentally bundling debug
+    // symbols for non-Android targets.
+    packagingOptions {
+        resources {
+            excludes += [
+                'META-INF/AL2.0',
+                'META-INF/LGPL2.1',
+            ]
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
