@@ -1,0 +1,41 @@
+# Strict static analysis configuration for FocusFlow.
+#
+# Uses the `very_good_analysis` rule set which extends pedantic and Flutter
+# lints to enforce high-quality production code, including:
+#   - require type annotations on public APIs
+#   - prefer_final_locals / fields, avoid_print, etc.
+#   - prevent common security and logic foot-guns
+include: package:very_good_analysis/analysis_options.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  errors:
+    # Treat missing return statements / unawaited futures as errors.
+    missing_return: error
+    unawaited_futures: error
+    invalid_assignment: error
+    # Don't ship with TODO blockers but surface them in CI.
+    todo: info
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "build/**"
+
+linter:
+  rules:
+    # Project-specific overrides on top of very_good_analysis.
+    public_member_api_docs: false
+    sort_pub_dependencies: false
+    lines_longer_than_80_chars: false
+    # We use Riverpod providers as top-level globals.
+    avoid_classes_with_only_static_members: false
+    # Explicit types on locals significantly aid readability for new
+    # contributors and play well with IDE refactors; keep them on.
+    omit_local_variable_types: false
+    # Trailing-comma micro-formatting is enforced by `dart format`; we
+    # don't need a lint to police it as well.
+    require_trailing_commas: false
+    unnecessary_lambdas: false
